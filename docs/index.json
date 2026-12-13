@@ -272,6 +272,19 @@
       },
       "versions": [
         {
+          "version": "2.2.1",
+          "publishTimestamp": 1797143199,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Kazuma-124/Personal_DSH_Plugins",
+            "commit": "303dcce242aa7df0c6ac214a384bec590db7d1b3",
+            "path": "dsh-compaction-prompts"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
+        },
+        {
           "version": "2.2.0",
           "publishTimestamp": 1795667186,
           "source": {
@@ -317,6 +330,19 @@
         "labels": []
       },
       "versions": [
+        {
+          "version": "1.0.2",
+          "publishTimestamp": 1797143201,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Kazuma-124/Personal_DSH_Plugins",
+            "commit": "834ae4edf65e7f1a434c1d8da488ed0f1442402a",
+            "path": "workspace-session-migration"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
+        },
         {
           "version": "1.0.1",
           "publishTimestamp": 1795420186,
