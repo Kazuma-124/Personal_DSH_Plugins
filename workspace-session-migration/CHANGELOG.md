@@ -2,6 +2,17 @@
 
 版本号遵循 SemVer；每个版本对应一次提交，`docs/index.json` 保留各版本的固定 commit 与发布时间。
 
+## 1.0.2 — 2026-12-13
+
+- 适配 DSH 0.3 的投影缓存读取门面
+
+## 1.0.2 — 2026-12-13
+
+- 适配 DSH 0.3.0-rc.1：投影缓存移除了 `cachedSnapshot`/`coldSnapshot` 读取门面。清单标题改由 `ctx.get('sessionProjections').getProjectionsFromCache(header, ['title'], { acceptLowerFormatVersion: true })` 读取，旧接口仅在缺少新接口时回退。
+- 新会话的缓存种子在缺少 `coldSnapshot` 时静默跳过，不再刷出 `coldSnapshot is not a function` 警告；新会话首次打开后由 DSH 自行补齐缓存。
+- 新增 0.3 风格投影缓存（只有 `getProjectionsFromCache`）的端到端测试，覆盖清单标题与迁移结果。
+- 已在 DSH 0.2.2-rc.5 与 0.3.0-rc.1 实测；`engines.dsh` 不变。
+
 ## 1.0.1 — 2026-11-23
 
 - 同步发布元数据与文档；运行时代码未变。

@@ -151,6 +151,10 @@ function makeProjectionCache(titles = new Map()) {
       const title = titles.get(header.id);
       return title === undefined ? undefined : { values: { title } };
     },
+    getProjectionsFromCache(header) {
+      const title = titles.get(header.id);
+      return { asOfSeq: 0, values: title === undefined ? {} : { title }, meta: {} };
+    },
   };
 }
 
@@ -190,6 +194,7 @@ async function fixture(t) {
   const deps = {
     workspaceRegistry: registry,
     sessionPersistence: persistence,
+    sessionProjections: projectionCache,
     sessionProjectionCache: projectionCache,
     sessions: { get: () => undefined },
   };
@@ -387,6 +392,31 @@ test('inventory lists workspaces with title and state hints', async (t) => {
   assert.equal(inventory.truncated, false);
 });
 
+test('a 0.3 projection cache without the removed read faces still reports titles and migrates', async (t) => {
+  const f = await fixture(t);
+  const titles = new Map([['session-old', 'Old chat']]);
+  const modern = {
+    getProjectionsFromCache(header) {
+      const title = titles.get(header.id);
+      return { asOfSeq: 0, values: title === undefined ? {} : { title }, meta: {} };
+    },
+  };
+  const deps = { ...f.deps, sessionProjections: modern, sessionProjectionCache: modern };
+
+  const inventory = await collectInventory(deps);
+  const source = inventory.workspaces.find(workspace => workspace.id === f.source.id);
+  assert.equal(source.sessions[0].title, 'Old chat');
+
+  const warnings = [];
+  const result = await migrateSessions(deps, {
+    targetWorkspace: f.target.id,
+    sessionIds: [f.header.id],
+  }, { warn: message => warnings.push(message) });
+  assert.equal(result.migrated.length, 1);
+  assert.equal(result.migrated[0].title, 'Old chat');
+  assert.deepEqual(warnings, [], 'a cache without coldSnapshot is skipped silently, not warned about');
+});
+
 test('apply registers both tools and validates arguments', async (t) => {
   const f = await fixture(t);
   const definitions = [];
@@ -410,6 +440,7 @@ test('apply registers both tools and validates arguments', async (t) => {
     },
     logger: { warn() {} },
     get(serviceName) {
+      if (serviceName === 'sessionProjections') return f.projectionCache;
       if (serviceName === 'sessionProjectionCache') return f.projectionCache;
       if (serviceName === 'sessions') return f.deps.sessions;
       return undefined;
@@ -465,6 +496,7 @@ test('connection routes expose the same inventory and migration operation', asyn
     },
     logger: { warn() {} },
     get(serviceName) {
+      if (serviceName === 'sessionProjections') return f.projectionCache;
       if (serviceName === 'sessionProjectionCache') return f.projectionCache;
       if (serviceName === 'sessions') return f.deps.sessions;
       return undefined;

@@ -140,11 +140,17 @@ function titleFromEvents(events) {
   return null;
 }
 
-/** The zero-I/O title hint kept by the projection cache, when a matching record exists. */
-function titleFromCache(cache, header) {
-  if (cache === undefined) return null;
+/**
+ * The zero-I/O title hint kept by the projection cache, when a matching record
+ * exists. DSH 0.3 reads cached projections through `sessionProjections`; the
+ * older `sessionProjectionCache.cachedSnapshot` read face is gone there, so it
+ * stays only as the fallback for releases that still provide it.
+ */
+function titleFromCache(projections, cache, header) {
   try {
-    const snapshot = cache.cachedSnapshot(header);
+    const snapshot = typeof projections?.getProjectionsFromCache === 'function'
+      ? projections.getProjectionsFromCache(header, ['title'], { acceptLowerFormatVersion: true })
+      : cache.cachedSnapshot(header);
     const title = snapshot?.values?.title;
     return typeof title === 'string' && title.trim() !== '' ? title : null;
   } catch {
@@ -195,7 +201,7 @@ export async function collectInventory(deps) {
       const header = snapshot?.header;
       sessions.push({
         id: sessionId,
-        title: header === undefined ? null : titleFromCache(deps.sessionProjectionCache, header),
+        title: header === undefined ? null : titleFromCache(deps.sessionProjections, deps.sessionProjectionCache, header),
         createdAt: header === undefined ? null : createdAtText(header.createdAt),
         cwd: header?.cwd ?? null,
         isSeeded: header?.isSeeded === true,
@@ -289,9 +295,13 @@ async function createCopy(persistence, target, header, events, inheritedEventCou
   return { newId, newHeader };
 }
 
-/** Seed the new Session's list-title/state cache so it appears before it is first opened. */
+/**
+ * Seed the new Session's list-title/state cache so it appears before it is
+ * first opened. DSH 0.3 removed `coldSnapshot`; there the cache fills on the
+ * first open, so the copy simply starts without a cached title hint.
+ */
 function refreshProjectionCache(cache, header, inheritedEventCount, events, warn) {
-  if (cache === undefined) return;
+  if (typeof cache?.coldSnapshot !== 'function') return;
   try {
     cache.coldSnapshot(header, inheritedEventCount, events);
   } catch (error) {
@@ -554,6 +564,7 @@ function createOperations(services) {
   const deps = () => ({
     workspaceRegistry: services.workspaceRegistry,
     sessionPersistence: services.sessionPersistence,
+    sessionProjections: services.get('sessionProjections'),
     sessionProjectionCache: services.get('sessionProjectionCache'),
     sessions: services.get('sessions'),
     warn: services.warn,

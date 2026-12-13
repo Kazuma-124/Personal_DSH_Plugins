@@ -7,7 +7,7 @@
 - 两个 Host Agent 工具：`list_workspace_sessions`、`migrate_workspace_sessions`。
 - 一个左侧栏页面「工作区迁移」：列出工作区与会话、勾选、预演/迁移；与工具共用同一套操作。
 - 迁移 = 读原会话完整日志 → 用目标工作区路径写新会话 → 挂到目标工作区 → 移除原会话（备份或归档）。
-- 只使用公开服务：`ctx.sessionPersistence`（`stat`/`list`/`open`/`create`）、`ctx.workspaceRegistry`（`list`/`attachSession`/`detachSession`/`archiveSession`/`unarchiveSession`/`unpinSession`）、`ctx.get('sessionProjectionCache').coldSnapshot`。
+- 只使用公开服务：`ctx.sessionPersistence`（`stat`/`list`/`open`/`create`）、`ctx.workspaceRegistry`（`list`/`attachSession`/`detachSession`/`archiveSession`/`unarchiveSession`/`unpinSession`）、`ctx.get('sessionProjections').getProjectionsFromCache` 读缓存标题。DSH 0.3 移除了投影缓存的读取门面（`cachedSnapshot`/`coldSnapshot`）：标题改由 `sessionProjections` 读，缓存种子在缺少 `coldSnapshot` 时跳过（新会话首次打开后由 DSH 自行补齐）。
 - UI 数据通过 `ctx.connection.fetch.register` 注册的两个已认证路由提供：`GET /api/workspace-session-migration/state`、`POST /api/workspace-session-migration/migrate`。不要改用未鉴权的 `webServer` 路由暴露写操作。
 - 不调用模型、不发网络请求、不执行 shell；不读 `workspace.json` 或日志正文以外的私有存储。
 - **不要**为了实现“保留 Session ID”去调用 `workspaceRegistry` 的私有方法、改 `workspace.json`、或改写已有 zstd 积压日志：这些都会绕过 DSH 的内存索引，升级后也容易失效。当前“新会话 id”的行为来自 DSH 的公开模型。
