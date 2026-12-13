@@ -11,7 +11,7 @@ import { API_PATH, registerPromptInterface } from '../prompt-interface.js'
 
 const fromInstall = createRequire(join(process.env.DSH_INSTALL_DIR, 'package.json'))
 const { Context } = await import(pathToFileURL(fromInstall.resolve('@deepseek-ai/cordis')).href)
-const { HostConnectionService } = await import(pathToFileURL(fromInstall.resolve('@deepseek-ai/dsh-client-connection')).href)
+const connectionModule = await import(pathToFileURL(fromInstall.resolve('@deepseek-ai/dsh-client-connection')).href)
 
 test('late Connection activates the real plugin and dispatches its settings route; disposal removes it', async () => {
   const root = mkdtempSync(join(tmpdir(), 'prompt-connection-'))
@@ -24,9 +24,13 @@ test('late Connection activates the real plugin and dispatches its settings rout
     await consumer
     assert.equal(connection, undefined)
     assert.deepEqual(plugin.inject, ['connection'])
-    provider = ctx.plugin({ apply(c) { connection = new HostConnectionService(c, [], {}) } })
+    // Plug the real Connection plugin: 0.3 mounts its authentication registry as
+    // the nested `connection.authentication` service, which a hand-built
+    // HostConnectionService cannot provide.
+    provider = ctx.plugin(connectionModule, {})
     await provider
     await consumer
+    connection = ctx.get('connection')
     const handler = connection.createSharedFetchHandler('/api')
     const request = () => new Request('http://localhost' + API_PATH)
     assert.equal(handler.requestBodyMode({ method: 'GET', url: new URL('http://localhost' + API_PATH) }), 'buffered')

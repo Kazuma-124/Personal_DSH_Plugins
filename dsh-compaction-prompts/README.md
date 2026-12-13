@@ -42,7 +42,7 @@ DSH 升级并重启后自动同步新的官方提示词。当前进程中的“�
 
 ## 安装与升级
 
-要求 DSH 0.2.2-rc.5 或更高的 0.2.x 版本，已验证 0.2.2-rc.5。按目录安装：
+要求 DSH 0.2.2-rc.5 或更高的 0.2.x 版本，以及 0.3.0 的预发布版本；已验证 0.2.2-rc.5 与 0.3.0-rc.1。`engines.dsh` 的上界 `<0.3.0` 仍然挡住 0.3.0 正式版，等该版本发布并实测后再放宽。按目录安装：
 
 ```sh
 dsh plugin --profile <profile> add ./Personal_DSH_Plugins/dsh-compaction-prompts
@@ -52,6 +52,6 @@ dsh plugin --profile <profile> add ./Personal_DSH_Plugins/dsh-compaction-prompts
 
 本插件只替换官方压缩请求末尾的摘要指令；保留系统提示词、对话前缀、工具和官方的压缩提交策略。自定义提示词与选中的官方快照会交给 DSH 原有模型路由执行压缩。由于预设隔离压缩服务，插件替换共享后端类的 `summarize()` 钩子；禁用后恢复原实现。
 
-当前版本 `2.2.0`，各版本变化见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 `2.2.1`，各版本变化见 [CHANGELOG.md](CHANGELOG.md)。
 
 测试：`node --test tests/*.test.mjs`。清单与客户端测试可用普通 Node；后端集成测试需要打包 DSH 的 Electron Node 运行环境，并设置 `ELECTRON_RUN_AS_NODE=1` 与 `DSH_INSTALL_DIR`。

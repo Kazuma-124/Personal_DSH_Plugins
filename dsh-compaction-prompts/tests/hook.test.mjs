@@ -49,6 +49,15 @@ function fakeEngineConfig() {
   }
 }
 
+/** Engine receiver for the shared backend method: 0.3 reads its answered-route projection first. */
+function fakeEngine() {
+  return {
+    ctx: fakeContext(),
+    config: fakeEngineConfig(),
+    answeredRoute: Promise.resolve({ stateOf: () => null }),
+  }
+}
+
 /** Agent stub carrying a routed model and an empty tool history. */
 function fakeAgent() {
   return {
@@ -98,7 +107,7 @@ describe('patchEngine', () => {
 
   it('sends the active file as the final instruction', async () => {
     const result = await Engine.prototype.summarize.call(
-      { ctx: fakeContext(), config: fakeEngineConfig() },
+      fakeEngine(),
       input,
       fakeAgent(),
       undefined,
@@ -113,12 +122,16 @@ describe('patchEngine', () => {
   it('falls back to the built-in instruction once active/ is emptied', async () => {
     unlinkSync(join(root, ACTIVE_DIRECTORY, 'custom.md'))
     await Engine.prototype.summarize.call(
-      { ctx: fakeContext(), config: fakeEngineConfig() },
+      fakeEngine(),
       input,
       fakeAgent(),
       undefined,
     )
-    assert.match(captured.messages.at(-1).content[0].text, /You are now acting as a compaction engine/u)
+    // The installed official instruction wording differs between DSH releases:
+    // assert the fallback used the built-in instruction rather than our file.
+    const fallback = captured.messages.at(-1).content[0].text
+    assert.notEqual(fallback, CUSTOM_PROMPT)
+    assert.match(fallback, /compaction/iu)
     assert.equal(state.fallbacks, 1)
   })
 
@@ -146,7 +159,7 @@ describe('strict mode', () => {
     try {
       await assert.rejects(
         Engine.prototype.summarize.call(
-          { ctx: fakeContext(), config: fakeEngineConfig() },
+          fakeEngine(),
           input,
           fakeAgent(),
           undefined,
@@ -158,7 +171,7 @@ describe('strict mode', () => {
 
       writeFileSync(join(root, ACTIVE_DIRECTORY, 'custom.md'), CUSTOM_PROMPT, 'utf8')
       const result = await Engine.prototype.summarize.call(
-        { ctx: fakeContext(), config: fakeEngineConfig() },
+        fakeEngine(),
         input,
         fakeAgent(),
         undefined,

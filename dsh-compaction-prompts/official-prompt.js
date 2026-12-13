@@ -6,6 +6,10 @@ export async function captureOfficialPrompt(Engine) {
   let instruction
   const receiver = {
     config: { summarizationProvider: '', summarizationModel: '', maxTokens: 1, modelPolicies: [] },
+    // DSH 0.3 resolves the answered-route projection before it assembles the
+    // request. A capture receiver has no session, so answer with the empty
+    // state that projection's own initializer publishes.
+    answeredRoute: Promise.resolve({ stateOf: () => null }),
     ctx: { llm: { stream(options) {
       const message = options.messages.at(-1)
       if (message?.role !== 'user' || !Array.isArray(message.content)) throw new Error('Unsupported official instruction format')

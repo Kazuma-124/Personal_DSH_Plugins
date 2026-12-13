@@ -14,6 +14,7 @@ const { Context } = await load('@deepseek-ai/cordis')
 const credentials = await load('@deepseek-ai/dsh-credentials-local')
 const webServer = await load('@deepseek-ai/dsh-host-webserver')
 const connection = await load('@deepseek-ai/dsh-client-connection')
+const authentication = await load('@deepseek-ai/dsh-host-authentication-token')
 
 test('the real HTTP carrier answers GET and guarded POST through the registered route', async () => {
   const root = mkdtempSync(join(tmpdir(), 'prompt-http-'))
@@ -25,15 +26,19 @@ test('the real HTTP carrier answers GET and guarded POST through the registered 
     fibers.push(await ctx.plugin(credentials.default, { path: join(root, 'credentials.yaml'), watch: false }))
     fibers.push(await ctx.plugin(webServer.default, { host: '127.0.0.1', port: 0, compression: 'none' }))
     fibers.push(await ctx.plugin(connection, {}))
+    fibers.push(await ctx.plugin(authentication, {}))
     fibers.push(await ctx.plugin(plugin))
-    const host = ctx.get('connection')
     const origin = ctx.get('webServer').getOrigin()
-    ctx.effect(() => ctx.webServer.register({
-      kind: 'exact', path: '/', handler: (req, res) => { host.authorizeIndex(req, res) },
-    }))
-    const login = await fetch(host.authenticatedUrl(`${origin}/`), { redirect: 'manual' })
+    // DSH 0.3 keeps the browser login exchange in the authentication provider
+    // rather than Connection: ask it for the launch URL, then follow it the way
+    // a browser would so the response hands us the session cookie.
+    const entries = []
+    ctx.emit(ctx.webServer, 'webserver/entry-url', `${origin}/`, entries)
+    const loginUrl = entries.map(entry => entry.url).find(url => url.includes('token='))
+    assert.ok(loginUrl, 'the authentication provider contributes a launch URL')
+    const login = await fetch(loginUrl, { redirect: 'manual' })
     assert.equal(login.status, 303)
-    const cookie = login.headers.getSetCookie()[0].split(';')[0]
+    const cookie = login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
     const authorized = (method, body) => fetch(origin + API_PATH, {
       method,
       headers: { cookie, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
