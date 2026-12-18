@@ -2,7 +2,7 @@
 
 [Kazuma-124](https://github.com/Kazuma-124) 的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（`dsh`）插件仓库：每个插件都是可独立安装的**组合包**（bundle），仓库同时发布一个 **DSH 插件索引**，方便在应用的「发现」页里浏览、安装和更新。
 
-**English.** Five installable DeepSeek Harness bundles — token usage statistics, a per-conversation notebook, a collection of interface tweaks, workspace session migration, and a global compaction-prompt picker with official snapshots and custom prompts. All are plain JavaScript, have no third-party runtime dependencies, never call a model and never upload data; the migration bundle reads local session logs to copy a conversation into another workspace, and the compaction-prompt bundle replaces only the trailing summarization instruction of the installed compaction request. Clone the repository and install a directory, or add the plugin index (`https://cdn.jsdelivr.net/gh/Kazuma-124/Personal_DSH_Plugins@main/docs/index.json`) in **Plugins → Discover**. See [Install](#install) and [what DSH actually validates](#what-dsh-actually-validates).
+**English.** Six installable DeepSeek Harness bundles — token usage statistics, a per-conversation notebook, a collection of interface tweaks, workspace session migration, a global compaction-prompt picker with official snapshots and custom prompts, and multi-project memory workflows. All are plain JavaScript, have no third-party runtime dependencies, never call a model and never upload data; the migration bundle reads local session logs to copy a conversation into another workspace, the compaction-prompt bundle replaces only the trailing summarization instruction of the installed compaction request, and the project-memory bundle reads visible DSH conversation text only when its history-mining workflow is explicitly invoked. Clone the repository and install a directory, or add the plugin index (`https://cdn.jsdelivr.net/gh/Kazuma-124/Personal_DSH_Plugins@main/docs/index.json`) in **Plugins → Discover**. See [Install](#install) and [what DSH actually validates](#what-dsh-actually-validates).
 
 | 插件 | 作用 | 出现位置 | 仓库目录 |
 |:--|:--|:--|:--|
@@ -11,8 +11,9 @@
 | [dsh-tweaks](dsh-tweaks/README.md) | DSH 界面小改动合集：插件详情页打开所在文件夹、会话行「标为未读」 | 插件详情页动作区、会话行菜单与行尾 | [`dsh-tweaks/`](dsh-tweaks) |
 | [dsh-compaction-prompts](dsh-compaction-prompts/README.md) | 全局选择一个压缩提示词；支持跟随官方、官方历史快照、自定义提示词的增改删与快照清理 | 设置 →「压缩提示词」页 + `compaction_prompt` 工具 | [`dsh-compaction-prompts/`](dsh-compaction-prompts) |
 | [workspace-session-migration](workspace-session-migration/README.md) | 把对话完整迁移到另一个工作区，原日志进备份或归档 | 左侧栏「工作区迁移」页 + 两个 Agent 工具 | [`workspace-session-migration/`](workspace-session-migration) |
+| [dsh-brainmaxxing](dsh-brainmaxxing/README.md) | 为多个项目分别维护 Obsidian 兼容记忆库、可编辑工作流和显式继承关系；共享定义集中维护 | 设置 →「Brainmaxxing 项目记忆」页 + 七个 skill + `brainmaxxing` 工具 | [`dsh-brainmaxxing/`](dsh-brainmaxxing) |
 
-五个插件都只在本机工作：不调用模型、不上传任何数据、不创建定时任务；会话迁移需要复制会话，因此会读取本机会话日志；压缩提示词只替换压缩请求末尾的摘要指令，提示词正文保存在本机数据目录。
+六个插件都只在本机工作：插件代码本身不调用模型、不上传任何数据、不创建定时任务；会话迁移需要复制会话，因此会读取本机会话日志；压缩提示词只替换压缩请求末尾的摘要指令，提示词正文保存在本机数据目录。Brainmaxxing 的 Agent 工作流由当前会话的模型执行；历史回顾只在用户主动调用时读取候选项目内的 DSH 可见对话文本，不读取推理块或工具输出。
 
 ## 安装
 
@@ -44,6 +45,7 @@ git clone https://github.com/Kazuma-124/Personal_DSH_Plugins.git
 - `Personal_DSH_Plugins/dsh-tweaks`
 - `Personal_DSH_Plugins/dsh-compaction-prompts`
 - `Personal_DSH_Plugins/workspace-session-migration`
+- `Personal_DSH_Plugins/dsh-brainmaxxing`
 
 桌面版和 `dsh web` 都可以这样装。也可以走命令行（`<profile>` 换成实际的 profile 名）：
 
@@ -53,13 +55,14 @@ dsh plugin --profile <profile> add ./Personal_DSH_Plugins/conversation-notebook
 dsh plugin --profile <profile> add ./Personal_DSH_Plugins/dsh-tweaks
 dsh plugin --profile <profile> add ./Personal_DSH_Plugins/dsh-compaction-prompts
 dsh plugin --profile <profile> add ./Personal_DSH_Plugins/workspace-session-migration
+dsh plugin --profile <profile> add ./Personal_DSH_Plugins/dsh-brainmaxxing
 ```
 
 按目录 / 本地路径安装使用本地 link，不执行任何构建脚本，也不需要放行 `allowBuilds`。注意 `conversation-notebook` 的 `dist/` 已经在仓库里构建好；改 `src/` 之后要自己跑一次 `node build.mjs`。
 
 ### 方式三：从发布快照安装到本机 profile
 
-`scripts/deploy.mjs` 把插件复制到当前 profile 的默认插件目录 `<profile>/created-plugins`，复制目标目录名保持不变（`dsh-token-usage`、`e1727a2d-8dfb-4483-8fd4-2a5078b2229e`、`dsh-tweaks`、`dsh-compaction-prompts`、`workspace-session-migration`），因此改包名不影响本机已安装的条目。它安装的是仓库快照；本机日常修改应发生在复制后的目录，再提取回仓库并升版本。插件互相独立，只更新一个时用 `--only`，不会碰另一个插件的已部署副本：
+`scripts/deploy.mjs` 把插件复制到当前 profile 的默认插件目录 `<profile>/created-plugins`，复制目标目录名保持不变（`dsh-token-usage`、`e1727a2d-8dfb-4483-8fd4-2a5078b2229e`、`dsh-tweaks`、`dsh-compaction-prompts`、`workspace-session-migration`、`dsh-brainmaxxing`），因此改包名不影响本机已安装的条目。它安装的是仓库快照；本机日常修改应发生在复制后的目录，再提取回仓库并升版本。插件互相独立，只更新一个时用 `--only`，不会碰另一个插件的已部署副本：
 
 ```powershell
 node scripts/deploy.mjs --only dsh-token-usage            # 只更新 Token 用量
@@ -67,6 +70,7 @@ node scripts/deploy.mjs --only conversation-notebook      # 只更新对话记�
 node scripts/deploy.mjs --only dsh-tweaks              # 只更新界面微调
 node scripts/deploy.mjs --only dsh-compaction-prompts  # 只更新压缩提示词
 node scripts/deploy.mjs --only workspace-session-migration # 只更新会话迁移
+node scripts/deploy.mjs --only dsh-brainmaxxing          # 只更新项目记忆
 node scripts/deploy.mjs --list                            # 列出可用名字
 node scripts/deploy.mjs --all                             # 批量部署必须显式 --all
 ```
@@ -89,8 +93,8 @@ node scripts/deploy.mjs --all                             # 批量部署必须�
 
 | 字段 | 强制程度 | 不满足时会发生什么 | 本仓库做法 |
 |:--|:--|:--|:--|
-| `dsh.bundle.patch` | **硬性** | 包能装进去，但只作为普通依赖，**不会插入任何插件行** | 五个包都声明 |
-| `engines.dsh`（或 `@deepseek-ai/dsh*` peer） | **硬性** | 不匹配时安装被拒（需按 `name@version` 显式豁免）；已装的行在启动时被自动禁用并打警告 | 各包按实测声明：三个包为 `>=0.2.0-0 <0.3.0`，会话迁移与压缩提示词为 `>=0.2.2-rc.5 <0.3.0` |
+| `dsh.bundle.patch` | **硬性** | 包能装进去，但只作为普通依赖，**不会插入任何插件行** | 六个包都声明 |
+| `engines.dsh`（或 `@deepseek-ai/dsh*` peer） | **硬性** | 不匹配时安装被拒（需按 `name@version` 显式豁免）；已装的行在启动时被自动禁用并打警告 | 各包按实测声明：三个包为 `>=0.2.0-0 <0.3.0`，会话迁移与压缩提示词为 `>=0.2.2-rc.5 <0.3.0`，Brainmaxxing 为 `^0.3.0-rc.4` |
 | patch 里的 `name` 能被 profile 解析 | **硬性** | 该行加载失败 | patch 与包名一致 |
 | `meta.title` / `meta.description` | 软性 | 回退 `package.json` 的 `name` / `description`，卡片和详情页显示粗糙 | 中英 locale 都写了 |
 | `icon` | 软性 | 用面板默认占位图；超过 256 KiB 或格式不是 SVG/PNG/JPEG/WebP 会报诊断 | 各有原创 SVG |
@@ -109,6 +113,7 @@ node scripts/deploy.mjs --all                             # 批量部署必须�
 | dsh-tweaks | 2.0.0 | `>=0.2.0-0 <0.3.0` | DSH 0.2.2-rc.5、0.3.0-rc.1（Desktop） |
 | dsh-compaction-prompts | 2.2.1 | `>=0.2.2-rc.5 <0.3.0` | DSH 0.2.2-rc.5、0.3.0-rc.1（Desktop） |
 | workspace-session-migration | 1.0.2 | `>=0.2.2-rc.5 <0.3.0` | DSH 0.2.2-rc.5、0.3.0-rc.1（Desktop） |
+| dsh-brainmaxxing | 1.0.0 | `^0.3.0-rc.4` | DSH 0.3.0-rc.4（Desktop） |
 
 `-0` 让范围包含 0.2.x 的预发布版本。这个范围表示「面向 0.2 系列」，`<0.3.0` 用于挡住未验证的大版本。DSH 判断版本时带 `includePrerelease`，所以 `<0.3.0` 实际放行的是 0.3.0 的预发布版本、挡住 0.3.0 正式版：0.3 系列要先实测，正式版发布并实测后再放宽上界。0.2.0 的早期小版本没有逐一验证。各版本的具体变化见插件目录里的 `CHANGELOG.md`。
 
@@ -142,6 +147,7 @@ node scripts/version.mjs check          # 检查版本、变更记录与已发�
 ├── dsh-tweaks/                # 插件 C：DSH 界面小改动合集（插件目录、会话未读标记）
 ├── dsh-compaction-prompts/    # 插件 D：压缩提示词全局选择、官方快照与自定义提示词
 ├── workspace-session-migration/ # 插件 E：工作区之间复制并移除会话（Host 工具）
+├── dsh-brainmaxxing/          # 插件 F：多项目记忆库、可编辑工作流与显式继承
 ├── scripts/
 │   ├── deploy.mjs             # 复制插件到当前 profile 的 created-plugins（--only / --all）
 │   ├── plugins.mjs            # 参与索引的插件目录与分类
@@ -165,6 +171,7 @@ node --test tests/*.test.mjs
 node --test dsh-tweaks/tests/*.test.mjs # 界面微调
 node --test dsh-compaction-prompts/tests/*.test.mjs # 压缩提示词（需 DSH 运行环境变量）
 node --test workspace-session-migration/tests/*.test.mjs # 会话迁移
+node --test dsh-brainmaxxing/tests/*.test.mjs # 多项目记忆与工作流
 ```
 
 `conversation-notebook` 的 `dist/` 是提交进仓库的构建产物：按目录安装和 git 安装都直接使用它，不依赖安装时的构建。

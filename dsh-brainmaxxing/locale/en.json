@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Brainmaxxing",
+    "description": "Builds an independent Obsidian-compatible memory vault and editable workflow set for each project, with shared workflow defaults, explicit inheritance, review-before-change analysis, and a multi-project workbench in Settings. Adds one always-available bootstrap skill, an agent tool for project-scoped memory, and a memory index at the start of new sessions. Reads local project files and DSH session text only when you invoke history mining; no network requests are made."
+  }
+}

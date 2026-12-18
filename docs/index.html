@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kazuma 的 DSH 插件 — Token 用量、对话记事本、界面微调、压缩提示词与会话迁移</title>
-<meta name="description" content="用于 DeepSeek Harness（DSH）的五个可安装插件：按对话与项目汇总 Token 用量并显示趋势图；为每个对话提供独立纯文本笔记；一批 DSH 界面小改动（打开插件目录、会话标为未读）；在设置中全局选择压缩提示词并管理官方快照；把对话迁移到另一个工作区。纯 JavaScript、不调用模型、不上传数据；会话迁移只在本机读写会话日志。DeepSeek Harness plugins: token usage, per-conversation notebook, interface tweaks, compaction prompts, and workspace session migration.">
-<meta name="keywords" content="DeepSeek Harness, DSH, dsh-plugin, plugin, Token 用量, 对话记事本, 界面微调, 压缩提示词, 上下文压缩, 会话迁移, token usage, notebook, UI tweaks, compaction prompt, workspace, session migration, cordis">
+<title>Kazuma 的 DSH 插件 — Token 用量、对话记事本、界面微调、压缩提示词、会话迁移与项目记忆</title>
+<meta name="description" content="用于 DeepSeek Harness（DSH）的六个可安装插件：按对话与项目汇总 Token 用量并显示趋势图；为每个对话提供独立纯文本笔记；一批 DSH 界面小改动（打开插件目录、会话标为未读）；在设置中全局选择压缩提示词并管理官方快照；把对话迁移到另一个工作区；为多个项目分别维护记忆库与可编辑工作流。纯 JavaScript、不调用模型、不上传数据；会话迁移与历史回顾只在本机读取所需的会话文本。DeepSeek Harness plugins: token usage, per-conversation notebook, interface tweaks, compaction prompts, workspace session migration, and multi-project memory workflows.">
+<meta name="keywords" content="DeepSeek Harness, DSH, dsh-plugin, plugin, Token 用量, 对话记事本, 界面微调, 压缩提示词, 上下文压缩, 会话迁移, 项目记忆, 知识库, Brainmaxxing, token usage, notebook, UI tweaks, compaction prompt, workspace, session migration, project memory, knowledge base, cordis">
 <link rel="canonical" href="https://kazuma-124.github.io/Personal_DSH_Plugins/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kazuma 的 DSH 插件">
-<meta property="og:title" content="Kazuma 的 DSH 插件 — Token 用量、对话记事本、界面微调、压缩提示词与会话迁移">
-<meta property="og:description" content="五个 DeepSeek Harness 插件：Token 用量统计、对话记事本、界面微调、压缩提示词与会话迁移。纯 JavaScript、不调用模型、不上传数据。">
+<meta property="og:title" content="Kazuma 的 DSH 插件 — Token 用量、对话记事本、界面微调、压缩提示词、会话迁移与项目记忆">
+<meta property="og:description" content="六个 DeepSeek Harness 插件：Token 用量统计、对话记事本、界面微调、压缩提示词、会话迁移与多项目记忆工作流。纯 JavaScript、不调用模型、不上传数据。">
 <meta property="og:url" content="https://kazuma-124.github.io/Personal_DSH_Plugins/">
 <meta name="twitter:card" content="summary">
 <style>
@@ -53,8 +53,8 @@
 <main>
   <h1>Kazuma 的 DSH 插件</h1>
   <p class="lede">
-    五个可独立安装的 <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>（DSH）组合包。
-    纯 JavaScript、无第三方依赖、不调用模型、不上传任何数据；会话迁移只在本机复制和移动会话日志，压缩提示词只替换压缩请求末尾的摘要指令。
+    六个可独立安装的 <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>（DSH）组合包。
+    纯 JavaScript、无第三方依赖、不调用模型、不上传任何数据；会话迁移只在本机复制和移动会话日志，压缩提示词只替换压缩请求末尾的摘要指令，项目记忆只在主动回顾时读取相应项目的可见对话文本。
   </p>
 
   <h2>插件</h2>
@@ -104,6 +104,15 @@
     </div>
   </div>
 
+  <div class="card">
+    <img src="icons/dsh-brainmaxxing.svg" alt="" width="36" height="36">
+    <div>
+      <h3>项目记忆 · Brainmaxxing</h3>
+      <p>安装一次，为多个项目分别维护 Obsidian 兼容的 Markdown 记忆库与可编辑工作流。六个反思、历史回顾、审计、计划与评审流程可从共享默认继承，也能按项目定制；更新只推进未修改的内容，保留定制与删除，管理页逐项显示状态。历史回顾只读取当前项目内 DSH 会话的可见人类与助手文本，不读取推理块或工具输出。</p>
+      <p class="meta">目录 <code>dsh-brainmaxxing/</code> · 需要 DSH <code>^0.3.0-rc.4</code></p>
+    </div>
+  </div>
+
   <h2>安装</h2>
   <p>克隆仓库后，在 DSH 的「插件 → 添加插件」里选择对应子目录即可：</p>
   <pre><code>git clone https://github.com/Kazuma-124/Personal_DSH_Plugins.git</code></pre>
@@ -113,6 +122,7 @@
     <li><code>Personal_DSH_Plugins/dsh-tweaks</code></li>
     <li><code>Personal_DSH_Plugins/dsh-compaction-prompts</code></li>
     <li><code>Personal_DSH_Plugins/workspace-session-migration</code></li>
+    <li><code>Personal_DSH_Plugins/dsh-brainmaxxing</code></li>
   </ul>
   <p>也可以在 DSH 的「插件 → 发现」里添加本仓库的插件索引，直接浏览和安装：</p>
   <pre><code>https://cdn.jsdelivr.net/gh/Kazuma-124/Personal_DSH_Plugins@main/docs/index.json</code></pre>
@@ -126,7 +136,7 @@
 
   <footer>
     MIT 许可 · 图标为本仓库原创 SVG。<br>
-    Five installable DeepSeek Harness bundles: token usage statistics, a per-conversation notebook, a collection of interface tweaks, a global compaction-prompt picker, and workspace session migration. Plain JavaScript, no model calls, no data upload.
+    Six installable DeepSeek Harness bundles: token usage statistics, a per-conversation notebook, a collection of interface tweaks, a global compaction-prompt picker, workspace session migration, and multi-project memory workflows. Plain JavaScript, no model calls, no data upload.
   </footer>
 </main>
 
@@ -186,6 +196,17 @@
       "operatingSystem": "Windows, macOS, Linux",
       "description": "Moves a DeepSeek Harness conversation to another workspace by copying its complete event history into a new session, attaching it to the target workspace, and backing up or archiving the original.",
       "url": "https://github.com/Kazuma-124/Personal_DSH_Plugins/tree/main/workspace-session-migration",
+      "author": { "@type": "Person", "name": "Kazuma-124" },
+      "license": "https://github.com/Kazuma-124/Personal_DSH_Plugins/blob/main/LICENSE"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "DSH Brainmaxxing",
+      "alternateName": "Brainmaxxing 项目记忆",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "description": "Maintains an independent Obsidian-compatible memory vault and editable workflow set for each registered project, with shared defaults, explicit inheritance, safe updates and a multi-project settings workbench. The plugin itself does not call a model or use the network.",
+      "url": "https://github.com/Kazuma-124/Personal_DSH_Plugins/tree/main/dsh-brainmaxxing",
       "author": { "@type": "Person", "name": "Kazuma-124" },
       "license": "https://github.com/Kazuma-124/Personal_DSH_Plugins/blob/main/LICENSE"
     }

@@ -11,6 +11,7 @@ export const PLUGINS = [
   { dir: 'dsh-tweaks', category: 'ui' },
   { dir: 'dsh-compaction-prompts', category: 'ui' },
   { dir: 'workspace-session-migration', category: 'workspace' },
+  { dir: 'dsh-brainmaxxing', category: 'memory' },
 ];
 
 /** Category ids used by PLUGINS must be declared here or DSH rejects the index. */
@@ -19,6 +20,7 @@ export const INDEX_METADATA = {
     usage: { title: { en: 'Usage statistics', zh: '用量统计' } },
     ui: { title: { en: 'Interface', zh: '界面' } },
     workspace: { title: { en: 'Workspaces', zh: '工作区' } },
+    memory: { title: { en: 'Project memory', zh: '项目记忆' } },
   },
   labels: {},
   sortKeys: {},

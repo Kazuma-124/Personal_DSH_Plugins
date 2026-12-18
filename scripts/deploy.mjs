@@ -18,6 +18,7 @@ const plugins = [
   { source: 'dsh-tweaks', target: 'dsh-tweaks' },
   { source: 'dsh-compaction-prompts', target: 'dsh-compaction-prompts' },
   { source: 'workspace-session-migration', target: 'workspace-session-migration' },
+  { source: 'dsh-brainmaxxing', target: 'dsh-brainmaxxing' },
 ];
 const skip = new Set(['node_modules', 'verification', '.git']);
 

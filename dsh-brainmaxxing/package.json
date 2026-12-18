@@ -1,0 +1,67 @@
+{
+  "name": "@kazuma-124/dsh-brainmaxxing",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Shared Brainmaxxing workflows with an independent, editable memory vault and project workflows for every registered project.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "templates",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4",
+    "node": ">=24"
+  },
+  "author": "Kazuma-124",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kazuma-124/Personal_DSH_Plugins.git",
+    "directory": "dsh-brainmaxxing"
+  },
+  "homepage": "https://github.com/Kazuma-124/Personal_DSH_Plugins/tree/main/dsh-brainmaxxing#readme",
+  "bugs": {
+    "url": "https://github.com/Kazuma-124/Personal_DSH_Plugins/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "brainmaxxing",
+    "project-memory",
+    "knowledge-base",
+    "workflow"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": ["win32", "linux", "darwin"]
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
