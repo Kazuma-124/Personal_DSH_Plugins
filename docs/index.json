@@ -409,6 +409,19 @@
       },
       "versions": [
         {
+          "version": "1.0.1",
+          "publishTimestamp": 1797600816,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Kazuma-124/Personal_DSH_Plugins",
+            "commit": "8b923a75486a1dbb56974d8cc9cde314dff8c1b2",
+            "path": "dsh-brainmaxxing"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          }
+        },
+        {
           "version": "1.0.0",
           "publishTimestamp": 1797588600,
           "source": {
