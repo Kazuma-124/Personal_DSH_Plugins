@@ -3,6 +3,7 @@
  * workflow catalog and an independent, editable memory system per project.
  * @module @kazuma-124/dsh-brainmaxxing
  */
+import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -54,6 +55,8 @@ export function apply(ctx) {
       const text = manager.startupContext(project)
       if (!text) return
       await Promise.resolve(agent.inject({
+        id: randomUUID(),
+        role: 'user',
         content: [{ type: 'text', text }],
         source: { kind: 'brainmaxxing' },
       }))

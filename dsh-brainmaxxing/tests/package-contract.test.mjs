@@ -10,7 +10,8 @@ const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
 test('manifest identifies one profile-level DSH bundle with a settings workbench and no external dependencies', () => {
   assert.equal(manifest.name, '@kazuma-124/dsh-brainmaxxing')
-  assert.equal(manifest.version, '1.0.0')
+  assert.match(manifest.version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
+  assert.match(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'), new RegExp(`^## ${manifest.version.replaceAll('.', '\\.')} — `, 'm'))
   assert.equal(manifest.type, 'module')
   assert.equal(manifest.dependencies, undefined)
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
